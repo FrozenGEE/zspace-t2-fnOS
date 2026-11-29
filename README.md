@@ -13,6 +13,7 @@
   - **存储与引导**：板载 eMMC 首次开机自动在线扩满 100% 容量（32GB 机型约 28.5 GiB，可用约 26 GiB）、双 M.2 NVMe 插槽
   - **网络与无线**：2.5G 有线网卡（RTL8156B）、板载 Wi-Fi（BCM43752，默认热点 `T2-AP` / `t2nas12345`，开机 10 分钟后可自动切换至已保存的路由器 Wi-Fi）、BlueZ 蓝牙
   - **灯效 / 温控 / 蜂鸣器**：双盘位硬盘活动与温度分级告警灯、NVMe 温度联动 PWM 风扇、蜂鸣器与 RGB 指示灯、USB-C OTG
+- **配套控制台软件**：T2 专用控制台/工具箱软件目前**尚未完成测试发布**，后续测试完善后将在本仓库单独发布更新（底包已自带上述全部底层驱动与自动守护服务，不影响正常刷机与使用）。
 
 ---
 
@@ -27,14 +28,22 @@
 | 防砖与安全机制 | 纯内存静态工具 + 先写系统分区再写前 12 MiB 引导 + 回读 SHA256 校验 | 纯内存 initramfs + 按 3 次确认 + SHA256/zstd 校验 |
 | 刷写耗时 | 约 2 分 25 秒 | 约 1~2 分钟 |
 
-> 📥 **刷机包下载**：请前往本仓库 **Releases** 页面或网盘链接下载对应压缩包，并核对 [SD-SHA256SUMS.txt](./SD-SHA256SUMS.txt) / [SSD-SHA256SUMS.txt](./SSD-SHA256SUMS.txt)。
+> 📥 **刷机包下载地址**：[**GitHub Releases 页面**](https://github.com/FrozenGEE/zspace-t2-fnOS/releases)
+>
+> ⚠️ **下载与合并解压必读**：由于 GitHub Releases 单文件限制为 2 GiB，刷机包均已切分为 **2 个分卷（`.001` + `.002`）**，请把同一方案的**两份分卷都下载完再合并解压**：
+> - **方案 A（无 SD 卡 SSD 版）**：同时下载 `T2-fnOS-1.2.1011-SSD-installer.zip.001` + `.002`（以及 `Windows合并刷机包.bat`）
+> - **方案 B（SD 卡声光版）**：同时下载 `T2-fnOS-1.2.1011-SD-installer.zip.001` + `.002`（以及 `Windows合并刷机包.bat`）
+> - **合并方法**：
+>   - **Windows**：将两份分卷与 `Windows合并刷机包.bat` 放在同一文件夹，双击运行 `.bat` 自动合并为完整 `.zip`，然后正常解压即可（也可运行 `copy /b *.001+*.002 输出.zip`）。
+>   - **Linux / macOS**：`cat T2-fnOS-1.2.1011-SSD-installer.zip.00* > T2-fnOS-1.2.1011-SSD-installer.zip` 后再 `unzip`。
+> - 校验文件：[SD-SHA256SUMS.txt](./SD-SHA256SUMS.txt) / [SSD-SHA256SUMS.txt](./SSD-SHA256SUMS.txt)
 
 ---
 
 ## 🚀 方案 A：无 SD 卡，用 M.2 SSD + 原厂 SSH 刷飞牛（实机图文）
 
 ### 准备材料
-1. 下载并解压 `T2-fnOS-1.2.1011-SSD免卡刷机包.zip`，包含：
+1. 从 [Releases](https://github.com/FrozenGEE/zspace-t2-fnOS/releases) 下载 `T2-fnOS-1.2.1011-SSD-installer.zip.001` 与 `.002`（共两份分卷），合并后解压得到：
    - [ssd-flasher/t2-ssd-flash.sh](./ssd-flasher/t2-ssd-flash.sh)（纯内存防半砖刷写脚本）
    - `fnos-t2-emmc.img.zst`（2.00 GiB 飞牛通用 eMMC 载荷）
    - `bin/` 文件夹（内含纯静态编译的 `busybox` 和 `zstd`）
@@ -111,7 +120,7 @@
 
 如果原厂系统已经无法开机、没有开启 SSH，或手头有 ≥ 4 GB TF/SD 卡，推荐直接用 SD 卡版：
 
-1. 解压 `T2-fnOS-1.2.1011-SD一键刷机包.zip`，用 Rufus / balenaEtcher / `dd` 将 `T2-fnOS-1.2.1011-sd-installer.img` 写入 TF/SD 卡（写入后若 Windows 提示格式化，**点取消**）。
+1. 从 [Releases](https://github.com/FrozenGEE/zspace-t2-fnOS/releases) 下载 `T2-fnOS-1.2.1011-SD-installer.zip.001` 与 `.002`（共两份分卷），合并并解压后，用 Rufus / balenaEtcher / `dd` 将 `T2-fnOS-1.2.1011-sd-installer.img` 写入 TF/SD 卡（写入后若 Windows 提示格式化，**点取消**）。
 2. 将 SD 卡插入 T2 卡槽，接通电源（默认待命不亮灯，等 1~2 秒）。
 3. **按住电源键不放**：约 1 秒后红灯亮起，继续按住 **2~3 秒**越过 U-Boot 倒计时，直到红灯保持常亮不转绿灯后再松手（若短按一下则正常进 eMMC）。
 4. 听到 **一声长哔** 进入纯内存刷机环境并开始红灯慢闪后，**60 秒内短按 3 次电源键**（每按一下短响一声、红灯加快）。
