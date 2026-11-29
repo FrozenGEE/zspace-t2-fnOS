@@ -1,0 +1,2 @@
+fb745b7c3b03441bd6f4699b55ef482d07edc090cc21417de64753875b54869b  T2-fnOS-1.2.1011-SD一键刷机包.zip
+52a0dcbbfae05133b58a67df6fc1c43913b6aaadc4678b9d820e45b1bf7d8c64  T2-fnOS-1.2.1011-sd-installer.img
